@@ -1,0 +1,8 @@
+# Laufzeitabhängigkeiten (identisch zu [project.dependencies] in pyproject.toml).
+# Exakt aufgelöste Versionen: uv.lock  (uv sync)
+# Entwicklung (Tests, ruff, mypy): pip install -e ".[dev]"  bzw.  uv sync --extra dev
+streamlit>=1.50,<2
+numpy>=1.26,<3
+pandas>=2.1,<4
+matplotlib>=3.8,<4
+jsonschema>=4.18,<5

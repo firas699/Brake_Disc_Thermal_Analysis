@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bremsscheiben-Thermoanalyse — Funktionsweise (Version 4.0)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#0d1117;color:#e6edf3;font-size:14px;line-height:1.6}
+.slide{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+       padding:60px 80px;border-bottom:1px solid #21262d;position:relative}
+.slide-num{position:absolute;top:20px;right:30px;font-size:11px;color:#484f58;
+           font-family:'Courier New',monospace;letter-spacing:0.08em}
+.label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;
+       color:#484f58;margin-bottom:8px}
+h1{font-size:2.6rem;font-weight:700;letter-spacing:-0.03em;color:#e6edf3;line-height:1.2}
+h2{font-size:1.5rem;font-weight:600;color:#e6edf3;margin-bottom:28px}
+h3{font-size:0.85rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;
+   color:#8b949e;margin-bottom:12px}
+p{color:#8b949e;font-size:14px;line-height:1.7;max-width:700px}
+.sub{color:#8b949e;font-size:1rem;margin-top:16px;max-width:680px;line-height:1.7}
+.tag{display:inline-block;background:#161b22;border:1px solid #30363d;
+     border-radius:20px;padding:3px 12px;font-size:11px;font-weight:600;
+     text-transform:uppercase;letter-spacing:0.07em;color:#2f81f7;margin:3px}
+hr{border:none;border-top:1px solid #21262d;margin:40px 0}
+
+/* Grid */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+/* Cards */
+.card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px 22px}
+.card-accent{border-top:3px solid #2f81f7}
+.card-warn{border-top:3px solid #e3b341}
+.card-ok{border-top:3px solid #3fb950}
+.card-red{border-top:3px solid #f85149}
+.card h4{font-size:13px;font-weight:600;color:#e6edf3;margin-bottom:8px}
+.card p,.card ul{font-size:12px;color:#8b949e;line-height:1.7}
+.card ul{padding-left:16px}
+.card li{margin-bottom:3px}
+
+/* KPI */
+.kpi{background:#161b22;border:1px solid #30363d;border-radius:8px;
+     padding:16px 18px;text-align:center}
+.kpi .v{font-family:'Courier New',monospace;font-size:1.5rem;font-weight:700;
+         color:#79c0ff;display:block;line-height:1.2}
+.kpi .u{font-size:10px;color:#484f58;text-transform:uppercase;letter-spacing:0.06em;margin-top:2px}
+.kpi .l{font-size:11px;color:#8b949e;margin-top:6px}
+
+/* Equation box */
+.eq{background:#161b22;border:1px solid #30363d;border-left:3px solid #2f81f7;
+    border-radius:0 8px 8px 0;padding:14px 20px;font-family:'Courier New',monospace;
+    font-size:13px;color:#79c0ff;margin:10px 0;letter-spacing:0.02em}
+.eq .lbl{font-family:'Segoe UI',Arial,sans-serif;font-size:10px;color:#484f58;
+          text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+
+/* Flow steps */
+.flow{display:flex;gap:0;align-items:stretch;margin:24px 0}
+.flow-step{flex:1;background:#161b22;border:1px solid #30363d;border-radius:8px;
+            padding:16px;position:relative;margin:0 4px}
+.flow-step:first-child{margin-left:0}
+.flow-step:last-child{margin-right:0}
+.flow-step .num{font-family:'Courier New',monospace;font-size:11px;color:#2f81f7;
+                font-weight:600;margin-bottom:6px;display:block}
+.flow-step h5{font-size:12px;font-weight:600;color:#e6edf3;margin-bottom:5px}
+.flow-step p{font-size:11px;color:#8b949e;line-height:1.5}
+.arrow{width:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+       color:#484f58;font-size:18px}
+
+/* Material table */
+.mat-table{width:100%;border-collapse:collapse;font-size:11px}
+.mat-table th{background:#1c2128;color:#8b949e;font-weight:600;padding:8px 10px;
+               text-align:left;border-bottom:1px solid #30363d;text-transform:uppercase;
+               letter-spacing:0.05em;font-size:10px}
+.mat-table td{padding:7px 10px;border-bottom:1px solid #21262d;color:#e6edf3}
+.mat-table tr:last-child td{border-bottom:none}
+.mat-table tr:hover td{background:#1c2128}
+.badge{display:inline-block;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:600}
+.b-ok{background:rgba(63,185,80,.15);color:#3fb950}
+.b-warn{background:rgba(227,179,65,.15);color:#e3b341}
+.b-red{background:rgba(248,81,73,.15);color:#f85149}
+.b-blue{background:rgba(47,129,247,.15);color:#2f81f7}
+
+/* Panel preview */
+.panel-preview{border:1px solid #30363d;border-radius:8px;overflow:hidden;background:#0d1117}
+.panel-row{border-bottom:1px solid #1c2128;padding:10px 14px;display:flex;
+            align-items:center;gap:12px;font-size:11px}
+.panel-row:last-child{border-bottom:none}
+.panel-num{background:#1c2128;color:#484f58;font-family:'Courier New',monospace;
+            font-size:10px;padding:2px 7px;border-radius:4px;min-width:28px;text-align:center}
+.panel-title{color:#e6edf3;font-weight:600;flex:1}
+.panel-desc{color:#8b949e;flex:2;font-size:11px}
+.panel-axis{color:#484f58;font-size:10px;text-align:right;flex:0 0 auto}
+
+/* Physics diagram SVG */
+.phys-svg{width:100%;border:1px solid #30363d;border-radius:8px;overflow:hidden}
+
+/* Limit bar */
+.lim-bar{display:flex;gap:0;height:28px;border-radius:6px;overflow:hidden;margin:10px 0}
+.lim-ok{background:rgba(63,185,80,.25);flex:2;display:flex;align-items:center;
+         padding-left:10px;font-size:11px;color:#3fb950;font-weight:600}
+.lim-warn{background:rgba(227,179,65,.25);flex:1;display:flex;align-items:center;
+           padding-left:10px;font-size:11px;color:#e3b341;font-weight:600}
+.lim-crit{background:rgba(248,81,73,.20);flex:1;display:flex;align-items:center;
+           padding-left:10px;font-size:11px;color:#f85149;font-weight:600}
+.lim-extr{background:rgba(139,26,26,.35);flex:1;display:flex;align-items:center;
+           padding-left:10px;font-size:11px;color:#ff8080;font-weight:600}
+
+/* Nav footer */
+.nav-footer{position:fixed;bottom:20px;right:30px;display:flex;gap:8px;z-index:100}
+.nav-btn{background:#161b22;border:1px solid #30363d;color:#8b949e;
+          border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;
+          text-decoration:none;display:inline-block;transition:border-color .15s,color .15s}
+.nav-btn:hover{border-color:#2f81f7;color:#2f81f7}
+
+/* TOC */
+.toc-item{display:flex;align-items:baseline;gap:12px;padding:8px 0;
+           border-bottom:1px solid #21262d}
+.toc-item:last-child{border-bottom:none}
+.toc-num{font-family:'Courier New',monospace;font-size:11px;color:#2f81f7;min-width:22px}
+.toc-text{font-size:13px;color:#e6edf3}
+</style>
+</head>
+<body>
+
+
+<!-- FOLIE 1: TITEL -->
+<div class="slide" id="s1">
+  <div class="slide-num">01 / 11</div>
+  <div class="label">Technische Dokumentation · Version 4.0</div>
+  <h1>Bremsscheiben-<br>Thermoanalyse</h1>
+  <p class="sub">
+    Simulationswerkzeug zur thermischen und thermomechanischen Bewertung von Bremsscheiben über komplette
+    Fahrzyklen: Längsdynamik, instationäre 1D-Wärmeleitung durch die Scheibendicke, Belag und Radnabe,
+    vorzeichenbehaftete Thermospannungen, Ermüdungsabschätzung mit Rainflow-Zählung.
+  </p>
+  <p class="sub" style="margin-top:8px">
+    Einsatz: Vergleich von Werkstoffen, Parametern und Fahrzyklen in der Vorauslegung — kein Ersatz für FEM,
+    Prüfstand oder Fahrversuch.
+  </p>
+  <div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:6px">
+    <span class="tag">11 Werkstoffe</span>
+    <span class="tag">Fahrwiderstände · EBD · Kraftschluss</span>
+    <span class="tag">Motorbremse · Rekuperation an der Antriebsachse</span>
+    <span class="tag">1D-Wärmeleitung λ(T), c(T)</span>
+    <span class="tag">Konvektion nach Incropera</span>
+    <span class="tag">voll · belüftet · Hinterachse</span>
+    <span class="tag">Rainflow · HCF · LCF</span>
+    <span class="tag">UN R13-H Typ-0 / Typ-I</span>
+    <span class="tag">Geschlossene Energiebilanz</span>
+    <span class="tag">Statische Prüfung ruff · mypy</span>
+  </div>
+</div>
+
+<!-- FOLIE 2: INHALT -->
+<div class="slide" id="s2">
+  <div class="slide-num">02 / 11</div>
+  <h2>Inhalt</h2>
+  <div style="max-width:620px">
+    <div class="toc-item"><span class="toc-num">03</span><span class="toc-text">Systemüberblick — Wie funktioniert das Tool?</span></div>
+    <div class="toc-item"><span class="toc-num">04</span><span class="toc-text">Fahrdynamik — Bremskraft, Verteilung, Kraftschluss, Rekuperation</span></div>
+    <div class="toc-item"><span class="toc-num">05</span><span class="toc-text">Thermodynamik — Wärmeaufteilung, 1D-Wärmeleitung, Wärmeabfuhr</span></div>
+    <div class="toc-item"><span class="toc-num">06</span><span class="toc-text">Werkstoffkunde — 11 Werkstoffe, Spannungen, Ermüdung</span></div>
+    <div class="toc-item"><span class="toc-num">07</span><span class="toc-text">Fahrzeugparameter &amp; Referenzwerte</span></div>
+    <div class="toc-item"><span class="toc-num">08</span><span class="toc-text">Fahrszenarien &amp; Simulationsergebnisse</span></div>
+    <div class="toc-item"><span class="toc-num">09</span><span class="toc-text">Prüfzyklen UN R13-H &amp; Sensitivität</span></div>
+    <div class="toc-item"><span class="toc-num">10</span><span class="toc-text">Bewertung, Grenzwerte &amp; Export</span></div>
+    <div class="toc-item"><span class="toc-num">11</span><span class="toc-text">Validierung, Modellgrenzen &amp; offene Punkte</span></div>
+  </div>
+</div>
+
+<!-- FOLIE 3: SYSTEMÜBERBLICK -->
+<div class="slide" id="s3">
+  <div class="slide-num">03 / 11</div>
+  <h2>Systemüberblick</h2>
+  <div class="flow" style="margin-bottom:20px">
+    <div class="flow-step"><span class="num">01</span><h5>Konfiguration</h5>
+      <p>Werkstoffe &amp; Geometrie (voll/belüftet, Hinterachse), Fahrzeug, Bremskraftverteilung, Belag, Fading, Grenzwerte — speicherbar als JSON</p></div>
+    <div class="arrow">&#8594;</div>
+    <div class="flow-step"><span class="num">02</span><h5>Szenario</h5>
+      <p>Fahrszenarien, Prüfzyklen UN R13-H, CSV-Fahrzyklus oder interaktiv; reproduzierbar über Seed</p></div>
+    <div class="arrow">&#8594;</div>
+    <div class="flow-step"><span class="num">03</span><h5>Simulation</h5>
+      <p>Je Scheibe eine eigenständige Bremse: Längsdynamik → Reibleistung → 1D-Wärmeleitung (implizit) → Belag, Nabe</p></div>
+    <div class="arrow">&#8594;</div>
+    <div class="flow-step"><span class="num">04</span><h5>Ergebnisse</h5>
+      <p>KPIs, Diagramme, Bewertung je Scheibe, Energiebilanz, HTML-Bericht, CSV/PNG</p></div>
+  </div>
+  <div class="grid-3">
+    <div class="card card-accent"><h4>Eingaben</h4><ul>
+      <li>Masse, Radradius, Radträgheit, T_Umgebung</li>
+      <li>c_W, Stirnfläche, Rollwiderstand f_R</li>
+      <li>Radstand, Schwerpunkthöhe, ψ, Φ_inst, EBD, μ_Straße</li>
+      <li>Antriebsachse, Motorbremskraft, Rekuperation (Anteil, P_max, v_min)</li>
+      <li>Belag (μ, Fläche, Höhe, Masse, c), Fadingkurve μ(T)</li>
+      <li>Scheibe: Werkstoff, r_a, r_i, Dicke, Masse, belüftet</li></ul></div>
+    <div class="card card-accent"><h4>Berechnungen</h4><ul>
+      <li>Bremskraft aus Bewegungsgleichung (inkl. Dauerbremsung bergab)</li>
+      <li>Φ(z), Kraftschluss f_V / f_H inkl. Motorbremse</li>
+      <li>Wärmeaufteilung β(T) mit Flächenverhältnis</li>
+      <li>T(x,t) über die Dicke, Belag, Nabe</li>
+      <li>σ_axial (Zug/Druck), σ_θ am Innenrand</li>
+      <li>Rainflow → HCF (FKM-Ansatz) und LCF (Coffin–Manson)</li></ul></div>
+    <div class="card card-accent"><h4>Ausgaben</h4><ul>
+      <li>Oberflächen-, Kern-, Belag- und Nabentemperatur</li>
+      <li>Leistung, Energie, Moment, Spannkraft, Pressung, μ_min</li>
+      <li>Auslastung, Reserve, Schädigung D, zul. Wiederholungen</li>
+      <li>Heißleistung UN R13-H Typ-I</li>
+      <li>Bewertung OK / MARGINAL / FAIL</li>
+      <li>Warnungen nur bei Pegelwechsel</li></ul></div>
+  </div>
+</div>
+
+<!-- FOLIE 4: FAHRDYNAMIK -->
+<div class="slide" id="s4">
+  <div class="slide-num">04 / 11</div>
+  <h2>Fahrdynamik — Bremskraft, Verteilung, Kraftschluss, Rekuperation</h2>
+  <div class="grid-2" style="gap:32px">
+    <div>
+      <h3>Bewegungsgleichung (Längsdynamik)</h3>
+      <div class="eq"><div class="lbl">Erforderliche Verzögerungskraft an den Rädern</div>
+        F_erf = m_eff·a − ½ρ_L·c_W·A·v² − f_R·m·g·cosθ − m·g·sinθ &nbsp;≥ 0</div>
+      <div class="eq"><div class="lbl">Reduzierte Masse (Drehträgheit der 4 Räder)</div>
+        m_eff = m + 4·J/r² &nbsp;(= 1547 kg, +3,1 %)</div>
+      <div class="eq"><div class="lbl">Motorbremse und Bremskraft</div>
+        F_Mot = min(F_Motor, F_erf) &nbsp;·&nbsp; F_B = F_erf − F_Mot &nbsp;(Standard F_Motor = 0: Worst Case)</div>
+      <div class="eq"><div class="lbl">Fahrprofil ohne Geschwindigkeitssprung</div>
+        Bremsen → Konstantfahrt → Beschleunigen mit |a| ≤ a_acc = 1,5 m/s²</div>
+      <div class="grid-2" style="gap:10px;margin-top:12px">
+        <div class="kpi"><span class="v">306 N</span><span class="u">Luftwiderstand</span><span class="l">bei 100 km/h</span></div>
+        <div class="kpi"><span class="v">176 N</span><span class="u">Rollwiderstand</span><span class="l">eben</span></div>
+      </div>
+    </div>
+    <div>
+      <h3>Bremskraftverteilung, Kraftschluss, Rekuperation</h3>
+      <div class="eq"><div class="lbl">Abbremsung (inkl. Motorbremse), ideale Verteilung</div>
+        z = F_erf/(m·g), &nbsp; Φ_ideal = ψ + (h_S/l)·z, &nbsp; EBD: Φ = max(Φ_inst, Φ_ideal)</div>
+      <div class="eq"><div class="lbl">Kraftschlussbeanspruchung (w = Antriebsanteil vorn)</div>
+        f_V = (Φ·F_B + w·F_Mot)/(m·g·(ψ+χz)) <br> f_H = ((1−Φ)·F_B + (1−w)·F_Mot)/(m·g·(1−ψ−χz))</div>
+      <div class="eq"><div class="lbl">Rekuperation nur an der Antriebsachse</div>
+        F_Rek = min(η·F_Achse, P_max/v)·k(v), &nbsp; k = 0 unter v_min, linear bis 2·v_min</div>
+      <div class="eq"><div class="lbl">Reibleistung je Scheibe</div>
+        P_VA = (Φ·F_B − F_Rek,V)·v/2, &nbsp; P_HA = ((1−Φ)·F_B − F_Rek,H)·v/2</div>
+      <div class="grid-2" style="gap:10px;margin-top:12px">
+        <div class="kpi"><span class="v">0,76</span><span class="u">Φ bei z = 0,89</span><span class="l">EBD, Vollbremsung</span></div>
+        <div class="kpi"><span class="v">5,3 kW</span><span class="u">je Vorderscheibe</span><span class="l">Dauerbremsung −5°, 54 km/h</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOLIE 5: THERMODYNAMIK -->
+<div class="slide" id="s5">
+  <div class="slide-num">05 / 11</div>
+  <h2>Thermodynamik — Wärmeaufteilung, Wärmeleitung, Wärmeabfuhr</h2>
+  <div class="grid-3">
+    <div class="card card-accent"><h4>Wärmeaufteilung Scheibe / Belag</h4>
+      <div class="eq" style="font-size:11px">β = e_B·A_B/(e_B·A_B + e_S(T_s)·A_S), &nbsp; e = √(λ·ρ·c)</div>
+      <ul style="font-size:12px;color:#8b949e;padding-left:16px;margin-top:8px">
+        <li>Gleiche mittlere Kontakttemperatur, mit Flächenverhältnis A_B/A_S</li>
+        <li>EN-GJL-150 HC: β = 0,0089</li>
+        <li>Bereich aller Werkstoffe: β = 0,006 … 0,029</li>
+        <li>Ti-6Al-4V: β = 0,029 — schlechte Leitung, mehr Wärme in den Belag</li>
+        <li>Belagkennwerte λ, ρ: typische Werte, <b>ohne Quelle</b></li>
+      </ul></div>
+    <div class="card card-warn"><h4>1D-Wärmeleitung über die Dicke</h4>
+      <div class="eq" style="font-size:11px">ρ_eff·c(T)·∂T/∂t = ∂/∂x(λ(T)·∂T/∂x)</div>
+      <ul style="font-size:12px;color:#8b949e;padding-left:16px;margin-top:8px">
+        <li>10 Knoten über die halbe Dicke, symmetrisch, implizit</li>
+        <li>Bremsphasen fein aufgelöst</li>
+        <li>Liefert Oberflächen- <b>und</b> Kerntemperatur</li>
+        <li>Vollbremsung 108 → 0 km/h: Ti-6Al-4V 300 °C Oberfläche / 109 °C Kern — EN-GJL-150 HC 123 / 87 °C</li>
+        <li>Belagkontakt R_c = 0,10 K/W nur außerhalb der Reibung (keine Doppelzählung)</li>
+      </ul></div>
+    <div class="card card-ok"><h4>Wärmeabfuhr</h4>
+      <ul style="font-size:12px;color:#8b949e;padding-left:16px">
+        <li>Konvektion: ebene Platte (laminar/gemischt), freie Konvektion Churchill–Chu, Luftstoffwerte bei Filmtemperatur</li>
+        <li>h bei 100 km/h: 44 W/(m²K) (25 °C), 36 W/(m²K) (400 °C Oberfläche)</li>
+        <li>Belüftete Kanäle: Nu = 3,66 / Gnielinski, h = 36 W/(m²K) bei 100 km/h (Verlustbeiwert K = 3: Annahme)</li>
+        <li>Strahlung h_rad = εσ(T_s²+T_∞²)(T_s+T_∞)</li>
+        <li>Nabe: R_Ring = ln(r_c/r_i)/(2πλt) in Reihe zu R_hub = 0,50 K/W, C = 3700 J/K, Kühlung 5 W/K</li>
+      </ul></div>
+  </div>
+  <div class="card" style="margin-top:20px"><h4>Einordnung</h4>
+    <p>Die Plattenkorrelation vernachlässigt Scheibenrotation und Radhausströmung. Die Kühlung wird daher eher
+    unterschätzt, die Temperaturen liegen auf der sicheren Seite. Die Temperaturen reagieren am stärksten auf die
+    Konvektion (siehe Sensitivität, Folie 09). Energiebilanz geschlossen (Residuum &lt; 10⁻⁹).</p></div>
+</div>
+
+<!-- FOLIE 6: WERKSTOFFE -->
+<div class="slide" id="s6">
+  <div class="slide-num">06 / 11</div>
+  <h2>Werkstoffkunde — 11 Werkstoffe</h2>
+  <p style="margin-bottom:14px">Kennwerte bei 20 °C aus brake_disc/model.py. T_max = empfohlene Einsatzgrenze der Reibfläche (ohne Tabellenquelle, siehe Folie 11). β = Wärmeanteil in den Belag.</p>
+  <table class="mat-table">
+    <thead><tr><th>#</th><th>Werkstoff</th><th>ρ [kg/m³]</th><th>λ₂₀ [W/mK]</th><th>E [GPa]</th><th>α [10⁻⁶/K]</th><th>Zug [MPa]</th><th>Druck [MPa]</th><th>R_m [MPa]</th><th>f_W</th><th>T_max [°C]</th><th>β</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Chrome-Moly Steel (AISI 4130, normalized)</td><td>7850</td><td>53,3</td><td>205</td><td>12,2</td><td>R_p0,2 435</td><td>435</td><td>670</td><td>0,45</td><td><span class="badge b-warn">550</span></td><td>0,009</td></tr>
+      <tr><td>2</td><td>Stainless Steel (AISI 410)</td><td>7740</td><td>24,9</td><td>200</td><td>9,9</td><td>R_p0,2 275</td><td>275</td><td>485</td><td>0,45</td><td><span class="badge b-warn">550</span></td><td>0,013</td></tr>
+      <tr><td>3</td><td>Aluminum Alloy (EN AW-6061-T6)</td><td>2700</td><td>167,0</td><td>68,9</td><td>23,6</td><td>R_p0,2 276</td><td>276</td><td>310</td><td>0,30</td><td><span class="badge b-red">200</span></td><td>0,006</td></tr>
+      <tr><td>4</td><td>Titanium Alloy (Ti-6Al-4V)</td><td>4430</td><td>6,9</td><td>114</td><td>8,6</td><td>R_p0,2 880</td><td>880</td><td>950</td><td>0,50</td><td><span class="badge b-red">400</span></td><td>0,029</td></tr>
+      <tr><td>5</td><td>Carbon Steel (AISI 1060, hot rolled)</td><td>7850</td><td>53,3</td><td>200</td><td>11,7</td><td>R_p0,2 370</td><td>370</td><td>676</td><td>0,45</td><td><span class="badge b-warn">600</span></td><td>0,009</td></tr>
+      <tr><td>6</td><td>Grey Cast Iron (ASTM A48 Cl.40 ≈ EN-GJL-250)</td><td>7250</td><td>49,6</td><td>110</td><td>11,0</td><td>R_m 276</td><td>840</td><td>276</td><td>0,30</td><td><span class="badge b-ok">700</span></td><td>0,009</td></tr>
+      <tr><td>7</td><td>Steel Q&T (AISI 4140)</td><td>7850</td><td>53,3</td><td>205</td><td>12,3</td><td>R_p0,2 655</td><td>655</td><td>1020</td><td>0,45</td><td><span class="badge b-warn">550</span></td><td>0,009</td></tr>
+      <tr><td>8</td><td>Carbon-Carbon Composite (C/C)</td><td>1800</td><td>39,8</td><td>50</td><td>1,5</td><td>R_m 100</td><td>100</td><td>100</td><td>0,50</td><td><span class="badge b-blue">1000</span></td><td>0,016</td></tr>
+      <tr><td>9</td><td>Carbon Ceramic (C/SiC)</td><td>2400</td><td>34,8</td><td>60</td><td>2,5</td><td>R_m 100</td><td>100</td><td>100</td><td>0,50</td><td><span class="badge b-blue">1000</span></td><td>0,015</td></tr>
+      <tr><td>10</td><td>High-Carbon Grey Iron (EN-GJL-150 HC)</td><td>7100</td><td>54,5</td><td>90</td><td>11,0</td><td>R_m 150</td><td>600</td><td>150</td><td>0,30</td><td><span class="badge b-ok">700</span></td><td>0,009</td></tr>
+      <tr><td>11</td><td>Aluminium MMC (A359 + 20 % SiC)</td><td>2770</td><td>150,0</td><td>100</td><td>17,5</td><td>R_p0,2 300</td><td>300</td><td>350</td><td>0,30</td><td><span class="badge b-red">400</span></td><td>0,006</td></tr>
+    </tbody>
+  </table>
+  <div class="grid-2" style="margin-top:16px">
+    <div class="card"><h4>Temperaturabhängigkeit</h4>
+      <p>Stahl: c(T), λ(T), k_E,θ, k_p0,2,θ nach EN 1993-1-2 — für Vergütungs- und martensitische Stähle und
+      Bremsaufheizraten <b>außerhalb des Geltungsbereichs</b>; Aluminium nach EN 1999-1-2.
+      Grauguss, Ti, Al-MMC: Näherungskurven · C/C, C/SiC: konstant bis T_max.
+      Koeffizienten nicht gegen den Normtext geprüft.</p></div>
+    <div class="card"><h4>Spannungen &amp; Ermüdung</h4>
+      <p>σ_s = −E(T)·α·(T_s − T_m)/(1 − ν): Druck beim Aufheizen, Zug beim Abkühlen — Zug gegen R_p0,2(T)/R_m(T),
+      Druck gegen Druckfestigkeit<br>
+      σ_θ(r_i) = α·E·(T̄ − T_i) — freie Ringscheibe<br>
+      HCF: Rainflow, σ_a,eq = σ_a + M·max(σ_m, 0), σ_W = f_W·R_m(T), k = 5, M = 0,3, Miner<br>
+      LCF (Stahl/Al/Ti): Coffin–Manson mit Uniform Material Law</p></div>
+  </div>
+</div>
+
+<!-- FOLIE 7: FAHRZEUGPARAMETER -->
+<div class="slide" id="s7">
+  <div class="slide-num">07 / 11</div>
+  <h2>Fahrzeugparameter &amp; Referenzwerte</h2>
+  <div class="grid-2" style="gap:32px">
+    <div>
+      <h3>Standardparameter (Mittelklasse-PKW)</h3>
+      <div class="card">
+        <table style="width:100%;font-size:12px">
+          <tr><td style="color:#8b949e;padding:3px 0">Masse / Radradius / Radträgheit</td><td style="text-align:right">1500 kg / 0,32 m / 1,2 kg·m²</td></tr>
+          <tr><td style="color:#8b949e;padding:3px 0">c_W · A / f_R</td><td style="text-align:right">0,30 · 2,2 m² / 0,012</td></tr>
+          <tr><td style="color:#8b949e;padding:3px 0">Radstand / Schwerpunkthöhe</td><td style="text-align:right">2,70 m / 0,55 m</td></tr>
+          <tr><td style="color:#8b949e;padding:3px 0">Statische Vorderachslast ψ / Antrieb</td><td style="text-align:right">0,58 / vorn</td></tr>
+          <tr><td style="color:#8b949e;padding:3px 0">Bremskraftverteilung Φ_inst / EBD</td><td style="text-align:right">0,70 / aktiv</td></tr>
+          <tr><td style="color:#8b949e;padding:3px 0">μ Straße / μ Belag</td><td style="text-align:right">1,0 / 0,38</td></tr>
+          <tr><td style="color:#8b949e;padding:3px 0">Belagfläche / -masse / -c</td><td style="text-align:right">50 cm² / 0,5 kg / 900 J/kgK</td></tr>
+          <tr><td style="color:#8b949e;padding:3px 0">Scheibe r_a / r_i / Dicke</td><td style="text-align:right">155 / 80 / 22 mm (GJL-150 HC: 8,6 kg)</td></tr>
+          <tr><td style="color:#8b949e;padding:3px 0">Belüftete Scheibe</td><td style="text-align:right">Ø 310 × 28 mm, 6,9 kg</td></tr>
+          <tr><td style="color:#8b949e;padding:3px 0">Rekuperation P_max / v_min (Annahme)</td><td style="text-align:right">60 kW / 2,0 m/s</td></tr>
+          <tr><td style="color:#8b949e;padding:3px 0">Motorbremskraft / Beschleunigung</td><td style="text-align:right">0 N (Worst Case) / 1,5 m/s²</td></tr>
+        </table>
+      </div>
+      <div class="card" style="margin-top:10px"><h4>Hinweis</h4>
+        <p>μ Belag beeinflusst Spannkraft und Pressung — mit Fadingkurve μ(T) zusätzlich die Heißleistung.
+        Belag-, Naben- und Rekuperationsparameter sind Annahmen ohne Quelle.</p></div>
+    </div>
+    <div>
+      <h3>Referenzwerte je Vorderscheibe</h3>
+      <div class="grid-2" style="gap:12px;margin-bottom:16px">
+        <div class="kpi"><span class="v">50,4</span><span class="u">kJ</span><span class="l">50→0 km/h, 4 m/s²</span></div>
+        <div class="kpi"><span class="v">26,4</span><span class="u">kJ</span><span class="l">dito, 50 % Rekuperation (Antrieb vorn)</span></div>
+        <div class="kpi"><span class="v">62,6</span><span class="u">kJ</span><span class="l">dito, 5° bergab, t = 4 s</span></div>
+        <div class="kpi"><span class="v">5,3</span><span class="u">kW</span><span class="l">Dauerbremsung −5°, 54 km/h</span></div>
+      </div>
+      <h3>Vollbremsung 108 → 0 km/h in 3,5 s</h3>
+      <div class="grid-4" style="gap:10px">
+        <div class="kpi"><span class="v">0,89</span><span class="u">z</span><span class="l">Abbremsung</span></div>
+        <div class="kpi"><span class="v">1593</span><span class="u">N·m</span><span class="l">Moment je Vorderrad</span></div>
+        <div class="kpi"><span class="v">16,8</span><span class="u">kN</span><span class="l">Spannkraft</span></div>
+        <div class="kpi"><span class="v">3,4</span><span class="u">MPa</span><span class="l">Flächenpressung</span></div>
+      </div>
+      <p style="margin-top:10px;font-size:11px;color:#484f58">Mit EBD Vorderachsanteil Φ = 0,76; Reibradius aus Belaggeometrie r_m = 0,125 m.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOLIE 8: SZENARIEN -->
+<div class="slide" id="s8">
+  <div class="slide-num">08 / 11</div>
+  <h2>Fahrszenarien &amp; Simulationsergebnisse</h2>
+  <p style="margin-bottom:12px">Standardparameter, Seed 42, dt = 1 s, ohne Motorbremse (Worst Case). Werte aus der Simulation mit brake_disc/model.py.</p>
+  <table class="mat-table">
+    <thead><tr><th>Szenario</th><th>Bremsungen</th><th>E/Scheibe vorn [MJ]</th><th>T_Oberfl. 11 Werkstoffe [°C]</th><th>GJL-150 HC Oberfl./Kern/Nabe [°C]</th><th>GJL-150 HC Bewertung</th><th>OK (von 11)</th><th>mit 800 N Motorbremse: GJL-150 HC [°C]</th></tr></thead>
+    <tbody>
+      <tr><td>Stadt (10 min)</td><td>31</td><td>0,74</td><td>145 – 212</td><td>152 / 144 / 38</td><td>OK</td><td>10</td><td>121 (OK)</td></tr>
+      <tr><td>Autobahn (20 min)</td><td>14</td><td>1,57</td><td>219 – 344</td><td>228 / 212 / 55</td><td>OK</td><td>9</td><td>181 (OK)</td></tr>
+      <tr><td>Bergab −5° (30 min)</td><td>174</td><td>12,69</td><td>664 – 845</td><td>684 / 676 / 175</td><td>MARGINAL</td><td>0</td><td>528 (OK)</td></tr>
+      <tr><td>Vollbremsung</td><td>1</td><td>0,26</td><td>113 – 301</td><td>123 / 87 / 27</td><td>OK</td><td>10</td><td>117 (OK)</td></tr>
+      <tr><td>Rennstrecke (30 min)</td><td>103</td><td>19,43</td><td>811 – 1049</td><td>874 / 818 / 206</td><td>FAIL</td><td>0</td><td>814 (FAIL)</td></tr>
+      <tr><td>Stau (40 min)</td><td>90</td><td>0,47</td><td>70 – 92</td><td>72 / 69 / 35</td><td>OK</td><td>11</td><td>54 (OK)</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:8px;font-size:11px;color:#484f58">Gegenüber Version 3.1 deutlich höhere Temperaturen — Hauptursache ist die Konvektion nach Incropera
+  (h bei 100 km/h ≈ 44 statt 130 W/(m²K)).</p>
+  <h3 style="margin-top:20px">Ablauf eines Bremsereignisses</h3>
+  <div class="flow">
+    <div class="flow-step" style="background:#1c2128"><span class="num">Bremsphase</span><h5>t_Brems</h5>
+      <p>v linear v_init → v_final<br>F_B aus Bewegungsgleichung</p></div>
+    <div class="arrow">&#8594;</div>
+    <div class="flow-step" style="background:#1c2128"><span class="num">Fahrphase</span><h5>t_Fahrt</h5>
+      <p>v konstant, dann Beschleunigung (≤ a_acc) auf das nächste v_init<br>Gefälle: Dauerbremsung</p></div>
+    <div class="arrow">&#8594;</div>
+    <div class="flow-step" style="background:#1c2128"><span class="num">Nächstes</span><h5>Ereignis</h5>
+      <p>Neue Zufallswerte aus den Szenario-Bereichen</p></div>
+    <div class="arrow">&#8594;</div>
+    <div class="flow-step" style="background:#1c2128"><span class="num">Ende</span><h5>t ≥ Dauer</h5>
+      <p>Auswertung, Spannungen, Rainflow, Energiebilanz</p></div>
+  </div>
+</div>
+
+<!-- FOLIE 9: PRÜFZYKLEN & SENSITIVITÄT -->
+<div class="slide" id="s9">
+  <div class="slide-num">09 / 11</div>
+  <h2>Prüfzyklen UN R13-H &amp; Sensitivität</h2>
+  <div class="grid-2" style="gap:28px">
+    <div>
+      <h3>Prüfzyklen (EN-GJL-150 HC, voll Ø 310 × 22 vs. belüftet Ø 310 × 28 mm)</h3>
+      <table class="mat-table">
+        <thead><tr><th>Zyklus</th><th>E/Scheibe [MJ]</th><th>T_Oberfl. voll / belüftet [°C]</th><th>Bewertung</th></tr></thead>
+        <tbody>
+          <tr><td>UN R13-H Typ-0</td><td>0,21</td><td>170 / 189</td><td>OK / OK</td></tr>
+          <tr><td>UN R13-H Typ-I</td><td>3,26</td><td>481 / 471</td><td>OK / OK</td></tr>
+          <tr><td>Bergab (Anlehnung R13 Typ-II)</td><td>1,42</td><td>246 / 250</td><td>OK / OK</td></tr>
+        </tbody>
+      </table>
+      <div class="card" style="margin-top:12px"><h4>Quellen &amp; Einordnung</h4><ul>
+        <li>Typ-0: 100 km/h → 0, d_m = 6,43 m/s², Start 65–100 °C (Annex 3, 1.4.1.1, 2.1.1)</li>
+        <li>Typ-I: 15 × (v₁ = 80 % v_max ≤ 120 km/h → ½ v₁, 3 m/s², 45 s), Heißbremsung; Heißleistung ≥ 60 % von Typ-0 und ≥ 75 % des Vorgabewerts (Annex 3, 1.5.1–1.5.2)</li>
+        <li>Oberfläche bei Beginn der Heißbremsung: 440 / 420 °C</li>
+        <li>Typ-II gilt für M2/M3/N — für PKW (M1) nur Anlehnung</li>
+        <li>SAE J2522: nicht umgesetzt (Normtext nicht verfügbar)</li></ul></div>
+    </div>
+    <div>
+      <h3>Sensitivität (Bergab, EN-GJL-150 HC, Eingänge ±10 %)</h3>
+      <div class="grid-2" style="gap:10px;margin-bottom:12px">
+        <div class="kpi"><span class="v">684 °C</span><span class="u">Basis T_max</span><span class="l">Standardparameter</span></div>
+        <div class="kpi"><span class="v">± 7,5 K</span><span class="u">Streuung</span><span class="l">über Seeds (σ)</span></div>
+      </div>
+      <table class="mat-table">
+        <thead><tr><th>Rang</th><th>Parameter</th><th>Wirkung auf T_max</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>vehicle_mass</td><td>± 37 K</td></tr>
+          <tr><td>2</td><td>front_axle_ratio</td><td>± 36 K</td></tr>
+          <tr><td>3</td><td>accel</td><td>± 9 K</td></tr>
+          <tr><td>4</td><td>h_conv_factor</td><td>± 9 K</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:8px;font-size:11px;color:#484f58">Berechnet mit brake_disc/sensitivity.py; Tornado-Diagramm in notebooks/research.ipynb, Abschnitt 7.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOLIE 10: BEWERTUNG & GRENZWERTE -->
+<div class="slide" id="s10" style="padding-bottom:80px">
+  <div class="slide-num">10 / 11</div>
+  <h2>Bewertung, Grenzwerte &amp; Export</h2>
+  <div style="margin-bottom:22px">
+    <h3>Oberflächentemperatur der Scheibe (Richtwerte Grauguss, einstellbar)</h3>
+    <div class="lim-bar">
+      <div class="lim-ok">Normal &lt; 400 °C</div>
+      <div class="lim-warn">Warnung 400–600 °C</div>
+      <div class="lim-crit">Kritisch 600–800 °C</div>
+      <div class="lim-extr">Extrem &gt; 800 °C</div>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="card card-red"><h4>FAIL</h4><ul>
+      <li>Oberfläche &gt; T_lim des Werkstoffs</li>
+      <li>Spannung &gt; Festigkeit (Zug oder Druck)</li>
+      <li>Schädigung D ≥ 1</li>
+      <li>Belag &gt; 650 °C · Nabe &gt; 200 °C</li>
+      <li>μ_heiß/μ_kalt &lt; 60 %</li></ul></div>
+    <div class="card card-warn"><h4>MARGINAL</h4><ul>
+      <li>Auslastung ≥ 80 % · Reserve &lt; 20 %</li>
+      <li>&lt; 100 zulässige Wiederholungen</li>
+      <li>Belag &gt; 450 °C · Nabe &gt; 150 °C</li>
+      <li>μ_heiß/μ_kalt &lt; 75 %</li></ul></div>
+    <div class="card card-ok"><h4>OK</h4><ul>
+      <li>Alle Kriterien erfüllt</li>
+      <li>Belag- und Nabengrenzen sind <b>Annahmen ohne Normquelle</b></li></ul></div>
+  </div>
+  <div class="grid-2" style="margin-top:20px">
+    <div class="card"><h4>Warnmeldungen</h4><ul>
+      <li>Scheibe: WARNING / CRITICAL / EXTREME / MAT_EXCEED</li>
+      <li>Belag, Nabe, Kraftschluss f &gt; μ_Straße</li>
+      <li>Nur beim Erreichen einer höheren Stufe — keine Meldungsflut</li></ul></div>
+    <div class="card"><h4>Export</h4><ul>
+      <li>CSV — Ergebnistabelle und alle Zeitschritte</li>
+      <li>PNG — Hauptdiagramm (130 dpi)</li>
+      <li>HTML — Bericht mit Diagramm, Energiebilanz, Parametern, Werkstoffen inkl. Quellen, Gleichungen</li>
+      <li>JSON — Parameterdatei mit Schemaprüfung</li></ul></div>
+  </div>
+</div>
+
+<!-- FOLIE 11: VALIDIERUNG -->
+<div class="slide" id="s11" style="padding-bottom:80px">
+  <div class="slide-num">11 / 11</div>
+  <h2>Validierung, Modellgrenzen &amp; offene Punkte</h2>
+  <div class="grid-4" style="margin-bottom:22px">
+    <div class="kpi"><span class="v">exakt</span><span class="u">Handrechnung</span><span class="l">Energie, Fahrwiderstände, Konvektion, β, R_Ring, Gnielinski</span></div>
+    <div class="kpi"><span class="v">&lt; 10⁻⁹</span><span class="u">Bilanzfehler</span><span class="l">Reibenergie = Abfuhr + Speicherung</span></div>
+    <div class="kpi"><span class="v">teilweise</span><span class="u">Messdaten</span><span class="l">ΔT-Skalierung ∝ v² (Stojanovic et al. 2022)</span></div>
+    <div class="kpi"><span class="v">ruff · mypy</span><span class="u">Statische Prüfung</span><span class="l">Lint und Typprüfung des gesamten Codes</span></div>
+  </div>
+  <div class="grid-2">
+    <div class="card card-warn"><h4>Modellgrenzen</h4><ul>
+      <li>Keine radiale/umfängliche Auflösung: keine Hot-Spots, keine Blitztemperatur</li>
+      <li>Konvektion ohne Rotation und Radhausströmung (konservativ)</li>
+      <li>Fading nur über vorgegebene μ(T)-Kurve</li>
+      <li>Ermüdung als Abschätzung, keine Lebensdauerprognose</li>
+      <li>Motorbremse konstant; kein Reifenschlupf-/ABS-Modell</li>
+      <li>Vollständige Validierung offen (Geometrie, Masse, Zeitverlauf der Messung fehlen)</li></ul></div>
+    <div class="card card-red"><h4>Nicht durch Quellen belegt (Auszug)</h4><ul>
+      <li>EN 1993-1-2 / EN 1999-1-2 Koeffizienten nicht gegen Normtext geprüft</li>
+      <li>FKM-Konstanten und f_W, Mittelspannungsempfindlichkeit M</li>
+      <li>T_max aller Werkstoffe, Kennwerte C/C, C/SiC, Al-MMC</li>
+      <li>Belag-, Naben-, Rekuperationsparameter, Verlustbeiwert K</li>
+      <li>Gleichungs- und Seitennummern in Lehrbüchern nicht verifiziert</li></ul>
+      <p style="margin-top:8px;font-size:12px">Vollständige Listen: README Abschnitt 15.</p></div>
+  </div>
+  <div style="margin-top:28px;border-top:1px solid #21262d;padding-top:18px;display:flex;justify-content:space-between;align-items:center">
+    <div><div class="label">Bremsscheiben-Thermoanalyse · Version 4.0</div>
+      <p style="margin:0;font-size:12px">Geprüft · getestet · Grenzen offen benannt</p></div>
+    <div style="display:flex;gap:8px">
+      <span class="tag">Python + Streamlit</span><span class="tag">NumPy · pandas</span>
+      <span class="tag">Matplotlib</span><span class="tag">Jupyter</span></div>
+  </div>
+</div>
+
+<!-- Navigation -->
+<div class="nav-footer">
+  <a class="nav-btn" href="#s1">01</a><a class="nav-btn" href="#s2">02</a><a class="nav-btn" href="#s3">03</a>
+  <a class="nav-btn" href="#s4">04</a><a class="nav-btn" href="#s5">05</a><a class="nav-btn" href="#s6">06</a>
+  <a class="nav-btn" href="#s7">07</a><a class="nav-btn" href="#s8">08</a><a class="nav-btn" href="#s9">09</a>
+  <a class="nav-btn" href="#s10">10</a><a class="nav-btn" href="#s11">11</a>
+</div>
+
+</body>
+</html>

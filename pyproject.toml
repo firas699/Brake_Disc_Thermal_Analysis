@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brake-disc-thermal-analysis"
+version = "4.0.0"
+description = "Thermische und thermomechanische Bewertung von Bremsscheiben über Fahrzyklen (Streamlit-App und Python-Bibliothek)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "streamlit>=1.50,<2",
+    "numpy>=1.26,<3",
+    "pandas>=2.1,<4",
+    "matplotlib>=3.8,<4",
+    "jsonschema>=4.18,<5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.6,<1",
+    "mypy>=1.10,<3",
+    "pandas-stubs>=2.1",
+    "types-jsonschema>=4.18",
+]
+
+[project.scripts]
+brake-model = "brake_disc.model:_cli"
+
+[tool.setuptools]
+packages = ["brake_disc", "brake_disc.ui"]
+
+# ── Statische Prüfung ───────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+# E701/E702: mehrere Anweisungen je Zeile werden in den Rechenschleifen bewusst kompakt geschrieben
+ignore = ["E701", "E702"]
+
+[tool.ruff.lint.pycodestyle]
+# Formatierer zielt auf 120 Zeichen; harte Grenze für nicht umbrechbare Texte (Formeln, Hinweise) 140
+max-line-length = 140
+
+[tool.ruff.lint.per-file-ignores]
+# Übersetzungstabelle, HTML/CSS-Vorlagen und Formeltabelle: lange Zeichenketten bewusst ungebrochen
+"brake_disc/ui/i18n.py" = ["E501"]
+"brake_disc/ui/report.py" = ["E501"]
+"app.py" = ["E501"]
+
+[tool.ruff.format]
+quote-style = "preserve"
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = false
+files = ["brake_disc", "app.py"]

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Umgebungen
+.venv/
+venv/
+.env
+
+# Editor / Werkzeuge
+.vscode/
+.idea/
+.claude/
+
+# Betriebssystem
+Thumbs.db
+.DS_Store
